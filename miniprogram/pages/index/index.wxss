@@ -1,51 +1,218 @@
-.hero {
-  background: linear-gradient(135deg, #0B3B6F, #1668C8);
-  padding: 36rpx 30rpx 40rpx;
+/* ===== 顶部筛选区（对齐八方报价单的“搜索 + 品牌页签 + 分类 + 价格区间”） ===== */
+.topbar {
+  background: #fff;
+  padding: 16rpx 0 12rpx;
+  border-bottom: 1rpx solid #e6eaf0;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  margin: 0 20rpx 14rpx;
+  padding: 0 18rpx;
+  height: 72rpx;
+  background: #f2f4f7;
+  border-radius: 8rpx;
+}
+.sicon { font-size: 24rpx; color: #8a97a3; margin-right: 10rpx; }
+.sinput { flex: 1; font-size: 26rpx; color: #16202a; }
+.ph { color: #a8b3bf; }
+.sclear { font-size: 24rpx; color: #8a97a3; padding: 0 6rpx; }
+
+.tabs {
+  white-space: nowrap;
+  padding: 0 20rpx 8rpx;
+}
+.tab {
+  display: inline-block;
+  padding: 10rpx 22rpx;
+  margin-right: 10rpx;
+  font-size: 26rpx;
+  color: #34495c;
+  background: #f5f7fa;
+  border: 1rpx solid #e6eaf0;
+  border-radius: 6rpx;
+}
+.tab .cnt { font-size: 20rpx; color: #9aa7b4; margin-left: 6rpx; }
+.tab.on {
+  background: #0B3B6F;
+  border-color: #0B3B6F;
   color: #fff;
+  font-weight: 600;
 }
-.hero-title { font-size: 40rpx; font-weight: 700; letter-spacing: 2rpx; }
-.hero-meta { font-size: 24rpx; opacity: .82; margin-top: 10rpx; }
+.tab.on .cnt { color: rgba(255, 255, 255, .75); }
 
-.search { padding: 22rpx 24rpx 6rpx; }
-.search-in {
-  background: #fff; border: 1rpx solid #e3e8ee; border-radius: 12rpx;
-  height: 76rpx; padding: 0 24rpx; font-size: 28rpx;
+.pills {
+  white-space: nowrap;
+  padding: 4rpx 20rpx 8rpx;
+}
+.pill {
+  display: inline-block;
+  padding: 6rpx 18rpx;
+  margin-right: 10rpx;
+  font-size: 24rpx;
+  color: #4a5b6b;
+  border: 1rpx solid #e6eaf0;
+  border-radius: 999rpx;
+  background: #fff;
+}
+.pill.on {
+  background: #eaf2fb;
+  border-color: #9dc0e8;
+  color: #0B3B6F;
+  font-weight: 600;
+}
+.split {
+  display: inline-block;
+  width: 2rpx;
+  height: 24rpx;
+  background: #dfe5ec;
+  margin: 0 12rpx 0 2rpx;
+  vertical-align: middle;
 }
 
-.chips { white-space: nowrap; padding: 14rpx 24rpx 0; display: flex; }
-.chip {
-  display: inline-block; flex: 0 0 auto;
-  padding: 0 26rpx; height: 62rpx; line-height: 62rpx;
-  background: #fff; border: 1rpx solid #e3e8ee; border-radius: 31rpx;
-  font-size: 26rpx; color: #46586a; margin-right: 14rpx;
+/* ===== 报价单标题 ===== */
+.sheet-title {
+  margin: 18rpx 20rpx 6rpx;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #0B3B6F;
+  letter-spacing: .5rpx;
 }
-.chip.on { background: #0B3B6F; border-color: #0B3B6F; color: #fff; font-weight: 600; }
+.sheet-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 20rpx 12rpx;
+  font-size: 22rpx;
+  color: #8a97a3;
+}
+.reset { color: #1668C8; }
 
-.result-line {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 20rpx 28rpx 6rpx; font-size: 24rpx;
+/* ===== 报价表格（细线 + 品牌分组头 + 每行“型号 / 价格 / 购”） ===== */
+.table {
+  margin: 0 20rpx;
+  background: #fff;
+  border: 1rpx solid #e6eaf0;
+  border-radius: 8rpx;
+  overflow: hidden;
 }
-.reset { color: #0B3B6F; }
 
-.card {
-  background: #fff; margin: 16rpx 24rpx; padding: 22rpx 24rpx 20rpx;
-  border-radius: 16rpx; box-shadow: 0 2rpx 10rpx rgba(16, 42, 67, .05);
+.tr-group {
+  display: flex;
+  align-items: baseline;
+  padding: 12rpx 18rpx;
+  background: #eef1f5;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #22303d;
+  border-top: 1rpx solid #e1e6ec;
 }
-.card-top { display: flex; gap: 10rpx; margin-bottom: 12rpx; }
-.badge {
-  font-size: 22rpx; padding: 4rpx 14rpx; border-radius: 6rpx;
-}
-.badge.brand { background: #eef4f9; color: #0B3B6F; }
-.badge.cat { background: #f2f4f7; color: #6b7c8d; }
-.badge.tag { background: #fff2e0; color: #b35a00; }
-.name { font-size: 30rpx; font-weight: 600; line-height: 1.45; }
-.price { font-size: 38rpx; font-weight: 700; color: #c0392b; margin-top: 10rpx; }
+.tr-group:first-child { border-top: 0; }
+.tr-group .gn { margin-left: 12rpx; font-size: 20rpx; font-weight: 400; color: #8a97a3; }
 
-.empty { padding: 80rpx 40rpx; text-align: center; color: #8a97a3; font-size: 26rpx; }
+.tr {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 18rpx;
+  border-top: 1rpx solid #f0f3f6;
+}
+.tr:active { background: #f7fafd; }
+
+.td-name { flex: 1; min-width: 0; }
+.nm {
+  font-size: 26rpx;
+  line-height: 1.4;
+  color: #16202a;
+  word-break: break-all;
+}
+.meta {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #9aa7b4;
+}
+.tag {
+  display: inline-block;
+  margin-left: 10rpx;
+  padding: 0 8rpx;
+  border-radius: 4rpx;
+  background: #fff2e8;
+  color: #c2410c;
+  font-size: 20rpx;
+}
+
+.td-price {
+  flex: 0 0 auto;
+  text-align: right;
+  margin-left: 14rpx;
+  min-width: 150rpx;
+}
+.td-price .p {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #E8590C;
+  font-variant-numeric: tabular-nums;
+}
+.td-price .save {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 19rpx;
+  color: #0b7a45;
+}
+
+.td-buy {
+  flex: 0 0 auto;
+  margin-left: 14rpx;
+  padding: 0 18rpx;
+  line-height: 52rpx;
+  font-size: 24rpx;
+  color: #fff;
+  background: #E8590C;
+  border-radius: 6rpx;
+}
+.td-buy:active { opacity: .85; }
+
+.empty {
+  margin: 40rpx 20rpx;
+  padding: 40rpx 24rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #8a97a3;
+  background: #fff;
+  border-radius: 8rpx;
+}
+
 .more {
-  margin: 24rpx 24rpx 0; text-align: center; font-size: 28rpx; color: #0B3B6F;
-  background: #fff; border: 1rpx solid #e3e8ee; border-radius: 12rpx; line-height: 78rpx;
+  margin: 20rpx;
+  padding: 22rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: #1668C8;
+  background: #fff;
+  border: 1rpx solid #e6eaf0;
+  border-radius: 8rpx;
 }
-.note { padding: 28rpx 34rpx 0; font-size: 22rpx; color: #93a1ae; line-height: 1.6; }
+.more.end { color: #a8b3bf; }
 
-.contact { padding: 24rpx 24rpx 10rpx; display: flex; flex-direction: column; gap: 16rpx; }
+.foot { margin: 24rpx 20rpx 40rpx; }
+.foot-call {
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #fff;
+  background: #0B3B6F;
+  border-radius: 10rpx;
+}
+.foot-tip {
+  margin-top: 14rpx;
+  font-size: 21rpx;
+  line-height: 1.6;
+  color: #9aa7b4;
+  text-align: center;
+}
