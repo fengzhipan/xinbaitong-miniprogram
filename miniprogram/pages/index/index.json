@@ -1,4 +1,5 @@
 {
   "navigationBarTitleText": "今日报价",
-  "enablePullDownRefresh": false
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }
