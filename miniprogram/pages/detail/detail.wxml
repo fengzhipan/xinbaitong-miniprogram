@@ -1,0 +1,40 @@
+<view wx:if="{{ok}}" class="page">
+  <view class="hero">
+    <view class="hn">{{name}}</view>
+    <view class="hp"><text class="cur">¥</text>{{priceText}}</view>
+    <view class="hmeta">{{brand}} · {{cat}} · {{tag}}</view>
+  </view>
+
+  <view class="block">
+    <view class="bt">同款各渠道价格</view>
+    <view class="row" wx:for="{{others}}" wx:key="name">
+      <view class="rn">{{item.name}}</view>
+      <view class="rp {{item.best ? 'best' : ''}}">¥{{item.priceText}}</view>
+      <view class="rt">{{item.tag}}</view>
+    </view>
+    <view class="tip">同款指同型号同容量，只差颜色或渠道；标绿的这条是当前最便宜的渠道。</view>
+  </view>
+
+  <view class="block">
+    <view class="bt">门店信息</view>
+    <view class="kv"><text class="k">门店</text><text class="v">{{address}}</text></view>
+    <view class="kv"><text class="k">电话 / 微信</text><text class="v">{{phone}}</text></view>
+    <view class="kv"><text class="k">营业时间</text><text class="v">{{hours}}</text></view>
+    <view class="kv"><text class="k">报价日期</text><text class="v">{{dateStr}}</text></view>
+    <view class="tip">报价为当日渠道参考价，随行情变动，最终成交价以门店当日确认为准。</view>
+  </view>
+
+  <view class="actions">
+    <view class="btn-main" bindtap="callPhone">打电话询价</view>
+    <view class="btn-half">
+      <view class="btn-ghost" bindtap="copyAll">复制型号+价格</view>
+      <view class="btn-ghost" bindtap="copyWechat">复制微信</view>
+    </view>
+    <view class="back" bindtap="back">返回报价单</view>
+  </view>
+</view>
+
+<view wx:else class="page">
+  <view class="empty">没有找到这条报价，请返回报价单重新选择。</view>
+  <view class="actions"><view class="btn-main" bindtap="back">返回报价单</view></view>
+</view>
