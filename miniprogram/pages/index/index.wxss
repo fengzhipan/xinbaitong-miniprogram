@@ -1,0 +1,51 @@
+.hero {
+  background: linear-gradient(135deg, #0B3B6F, #1668C8);
+  padding: 36rpx 30rpx 40rpx;
+  color: #fff;
+}
+.hero-title { font-size: 40rpx; font-weight: 700; letter-spacing: 2rpx; }
+.hero-meta { font-size: 24rpx; opacity: .82; margin-top: 10rpx; }
+
+.search { padding: 22rpx 24rpx 6rpx; }
+.search-in {
+  background: #fff; border: 1rpx solid #e3e8ee; border-radius: 12rpx;
+  height: 76rpx; padding: 0 24rpx; font-size: 28rpx;
+}
+
+.chips { white-space: nowrap; padding: 14rpx 24rpx 0; display: flex; }
+.chip {
+  display: inline-block; flex: 0 0 auto;
+  padding: 0 26rpx; height: 62rpx; line-height: 62rpx;
+  background: #fff; border: 1rpx solid #e3e8ee; border-radius: 31rpx;
+  font-size: 26rpx; color: #46586a; margin-right: 14rpx;
+}
+.chip.on { background: #0B3B6F; border-color: #0B3B6F; color: #fff; font-weight: 600; }
+
+.result-line {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20rpx 28rpx 6rpx; font-size: 24rpx;
+}
+.reset { color: #0B3B6F; }
+
+.card {
+  background: #fff; margin: 16rpx 24rpx; padding: 22rpx 24rpx 20rpx;
+  border-radius: 16rpx; box-shadow: 0 2rpx 10rpx rgba(16, 42, 67, .05);
+}
+.card-top { display: flex; gap: 10rpx; margin-bottom: 12rpx; }
+.badge {
+  font-size: 22rpx; padding: 4rpx 14rpx; border-radius: 6rpx;
+}
+.badge.brand { background: #eef4f9; color: #0B3B6F; }
+.badge.cat { background: #f2f4f7; color: #6b7c8d; }
+.badge.tag { background: #fff2e0; color: #b35a00; }
+.name { font-size: 30rpx; font-weight: 600; line-height: 1.45; }
+.price { font-size: 38rpx; font-weight: 700; color: #c0392b; margin-top: 10rpx; }
+
+.empty { padding: 80rpx 40rpx; text-align: center; color: #8a97a3; font-size: 26rpx; }
+.more {
+  margin: 24rpx 24rpx 0; text-align: center; font-size: 28rpx; color: #0B3B6F;
+  background: #fff; border: 1rpx solid #e3e8ee; border-radius: 12rpx; line-height: 78rpx;
+}
+.note { padding: 28rpx 34rpx 0; font-size: 22rpx; color: #93a1ae; line-height: 1.6; }
+
+.contact { padding: 24rpx 24rpx 10rpx; display: flex; flex-direction: column; gap: 16rpx; }
