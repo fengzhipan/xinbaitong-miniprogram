@@ -1,0 +1,50 @@
+<view class="brandbox">
+  <image class="logo" src="/images/logo-square.png" mode="aspectFit" />
+  <view class="bname">新佰通通讯</view>
+  <view class="bsub">兰州城关区 · 2017 年开店 · 只卖正品新机</view>
+</view>
+
+<view class="block">
+  <view class="row" bindtap="callPhone">
+    <text class="k">联系人</text>
+    <text class="v">{{contact}}</text>
+  </view>
+  <view class="row" bindtap="callPhone">
+    <text class="k">电话</text>
+    <text class="v link">{{phone}}</text>
+  </view>
+  <view class="row" bindtap="copyWechat">
+    <text class="k">微信</text>
+    <text class="v link">{{wechat}}（微信同号）</text>
+  </view>
+  <view class="row" bindtap="copyAddress">
+    <text class="k">门店地址</text>
+    <text class="v">{{address}}</text>
+  </view>
+  <view class="row">
+    <text class="k">营业时间</text>
+    <text class="v">{{hours}}</text>
+  </view>
+</view>
+
+<view class="block text">
+  <view class="h">关于我们</view>
+  <view class="p">兰州市新佰通通讯（登记名称：城关区金昌北路新佰通通讯经营部）自 2017 年 4 月起在兰州经营手机生意，是城关区本地的手机零售与批发门店。</view>
+  <view class="p">主营苹果、华为、荣耀、小米、vivo、OPPO、摩托罗拉、三星、大疆等品牌手机、平板、手表穿戴、耳机及配件，同时提供手机维修服务；货源分原封、激活、国补三类。</view>
+  <view class="p">本小程序是门店自用的报价工具，每天同步最新渠道价，方便老客户自己查价。报价仅作展示，不线上下单、不线上收款，具体颜色、版本、现货与最终成交价，以电话 / 微信确认为准。</view>
+</view>
+
+<view class="block text">
+  <view class="h">服务方式</view>
+  <view class="p">· 兰州城关区到店自提（华洋大厦一楼10号）</view>
+  <view class="p">· 兰州市内同城配送</view>
+  <view class="p">· 外地默认顺丰发货，运费与保价另行沟通</view>
+  <view class="p">· 手机维修：换屏、换电池、检测等</view>
+</view>
+
+<view class="contact">
+  <view class="btn-main" bindtap="callPhone">拨打电话 {{phone}}</view>
+  <view class="btn-ghost" bindtap="openSite">复制官网地址</view>
+</view>
+
+<view class="foot">兰州市新佰通通讯 · 统一社会信用代码 92620102MA71WEV0X6</view>
