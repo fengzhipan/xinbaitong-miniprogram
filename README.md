@@ -61,3 +61,23 @@ miniprogram/
 2. 接一个只读接口（Cloudflare Pages Functions 或 Workers）返回 `quotes.json` → 小程序 `wx.request` 拉取 → 同样一次发版长期生效
 
 第 2 条最轻，官网代码我这边有，加一个 `/api/quotes.json` 端点就行，不用你装任何东西。
+---
+
+## 自动同步（1.2.0 起，已实现）
+
+小程序不再把报价写死在代码里。启动流程改成三层：
+
+1. **本地缓存**（`wx.getStorageSync('xb_quotes_cache_v1')`）——上次拉到的数据，秒开
+2. **网络拉取** `https://xinbaitong.cn/data/quotes.json`——拿到当天新报价后自动重排页面，无需重新发版
+3. **内置兜底** `miniprogram/data/quotes.js`——第一次安装、且没网时仍能看
+
+也就是说：**发版一次，之后官网每天 12:00 更新，小程序第二天打开就是新价**，不再走审核。首页下拉可手动刷新。
+
+### 上线前必须做的一步
+
+微信要求 `wx.request` 的域名必须是 **已 ICP 备案** 的域名。`xinbaitong.cn` 托管在 Cloudflare（境外节点），一般无法完成备案，所以正式提交审核前二选一：
+
+- **推荐：小程序云开发**。把 `quotes.json` 上传到云存储（或写入云数据库），`app.js` 里把 `API` 换成云开发下载地址（`wx.cloud`），不需要备案，也不需要服务器。
+- 或者：给 JSON 单独准备一个国内已备案域名/OSS，`app.js` 顶部的 `API` 常量改成它。
+
+现在代码把地址收敛在 `app.js` 第一行常量 `API`，换源只改这一处。开发阶段在开发者工具里勾选「不校验合法域名」即可正常预览。
