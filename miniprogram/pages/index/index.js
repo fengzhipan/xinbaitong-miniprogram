@@ -1,4 +1,4 @@
-const RAW = require('../../data/quotes.js')
+const BUNDLED = require('../../data/quotes.js')
 
 const BRAND_ORDER = ['苹果', '华为', '荣耀', '小米', 'vivo', 'OPPO', '摩托罗拉', '三星',
   '大疆', '小度', '诺基亚', 'SKG', '百合', '安盾']
@@ -72,18 +72,36 @@ Page({
     rows: [],
     pageSize: 60,
     hasMore: false,
+    shown: 0,
     phone: ''
   },
 
   onLoad() {
     const app = getApp()
-    const all = (RAW.items || []).map(function (it, i) {
+    this.app = app
+    this.setData({ phone: app.globalData.phone })
+
+    /* 订阅：启动后网络拉回当日新报价时，自动重排（不用重新发版） */
+    this._onQuotes = this.build.bind(this)
+    app.watchQuotes(this._onQuotes)
+
+    this.build(app.globalData.quotes || BUNDLED)
+  },
+
+  onUnload() {
+    if (this.app && this._onQuotes) this.app.offQuotes(this._onQuotes)
+  },
+
+  build(payload) {
+    const items = (payload && payload.items) || []
+    if (!items.length) return
+
+    const all = items.map(function (it, i) {
       it._i = i
       it._mk = modelKey(it.name)
       return it
     })
     this.all = all
-    this.allRows = []
 
     /* 同款最低价（跟网站口径一致：同款里最便宜的那条，标出省多少） */
     const min = {}
@@ -104,27 +122,37 @@ Page({
       const m2 = min2[it._mk]
       it._save = (m2 !== undefined && p === min[it._mk] && m2 - p >= 50) ? Math.round(m2 - p) : 0
     })
-    this.priceIndex = { min: min, min2: min2 }
 
-    const dateStr = (RAW.updatedAt || '').slice(0, 10)
+    const brandList = [{ name: '全部', count: all.length }].concat(brandCounts(all))
+    const catList = [{ name: '全部', count: all.length }].concat(
+      countBy(all, 'cat').sort(function (a, b) {
+        return CAT_ORDER.indexOf(a.name) - CAT_ORDER.indexOf(b.name)
+      })
+    )
+    const tagList = [{ name: '全部', count: all.length }].concat(countBy(all, 'tag'))
+
+    /* 数据换了以后，原来选中的品牌/分类可能已不存在，回落到“全部” */
+    const keep = function (list, cur) {
+      for (let i = 0; i < list.length; i++) if (list[i].name === cur) return cur
+      return '全部'
+    }
 
     this.setData({
-      updatedAt: RAW.updatedAt || '',
-      dateStr: dateStr,
+      updatedAt: payload.updatedAt || '',
+      dateStr: (payload.updatedAt || '').slice(0, 10),
       total: all.length,
-      brandList: [{ name: '全部', count: all.length }].concat(brandCounts(all)),
-      catList: [{ name: '全部', count: all.length }].concat(
-        countBy(all, 'cat').sort(function (a, b) {
-          return CAT_ORDER.indexOf(a.name) - CAT_ORDER.indexOf(b.name)
-        })
-      ),
-      tagList: [{ name: '全部', count: all.length }].concat(countBy(all, 'tag')),
-      phone: app.globalData.phone
+      brandList: brandList,
+      catList: catList,
+      tagList: tagList,
+      brand: keep(brandList, this.data.brand),
+      cat: keep(catList, this.data.cat),
+      tag: keep(tagList, this.data.tag)
     })
     this.apply()
   },
 
   apply() {
+    if (!this.all) return
     const kw = (this.data.kw || '').trim().toLowerCase()
     const keys = kw ? kw.split(/\s+/) : []
     const b = this.data.brand
@@ -187,6 +215,7 @@ Page({
         name: it.name,
         cat: it.cat,
         tag: it.tag || '',
+        rawPrice: Number(it.price) || 0,
         priceText: money(it.price),
         save: it._save,
         saveText: it._save ? money(it._save) : ''
@@ -251,9 +280,28 @@ Page({
     this.loadMore()
   },
 
+  onPullDownRefresh() {
+    const that = this
+    if (!this.app) {
+      wx.stopPullDownRefresh()
+      return
+    }
+    this.app.refreshQuotes(function (err, d) {
+      wx.stopPullDownRefresh()
+      if (err) {
+        wx.showToast({ title: '网络不稳，先看缓存价', icon: 'none' })
+        return
+      }
+      wx.showToast({ title: '已更新至 ' + (d.updatedAt || ''), icon: 'none' })
+    })
+  },
+
   openDetail(e) {
-    const i = e.currentTarget.dataset.i
-    wx.navigateTo({ url: '../detail/detail?i=' + i })
+    const d = e.currentTarget.dataset
+    wx.navigateTo({
+      url: '../detail/detail?n=' + encodeURIComponent(d.n || '') +
+        '&p=' + (d.p || 0) + '&t=' + encodeURIComponent(d.tag || '')
+    })
   },
 
   buy(e) {
