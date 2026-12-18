@@ -1,12 +1,13 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/detail/detail",
     "pages/about/about"
   ],
   "window": {
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#0B3B6F",
-    "navigationBarTitleText": "新佰通通讯 · 今日报价",
+    "navigationBarTitleText": "新佰通 · 今日报价单",
     "navigationBarTextStyle": "white",
     "backgroundColor": "#f4f6f8"
   },
