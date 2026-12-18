@@ -1,5 +1,35 @@
 const RAW = require('../../data/quotes.js')
 
+const BRAND_ORDER = ['苹果', '华为', '荣耀', '小米', 'vivo', 'OPPO', '摩托罗拉', '三星',
+  '大疆', '小度', '诺基亚', 'SKG', '百合', '安盾']
+const CAT_ORDER = ['手机', '平板', '手表/穿戴', '电脑', '耳机/音响', '智能/生态', '配件']
+
+const PRICE_RANGES = [
+  { key: '', label: '全部' },
+  { key: '0-999', label: '0-999' },
+  { key: '1000-1999', label: '1000-1999' },
+  { key: '2000-2999', label: '2000-2999' },
+  { key: '3000-3999', label: '3000-3999' },
+  { key: '4000+', label: '4000以上' }
+]
+
+const COLORS = ['黑', '白', '银', '金', '蓝', '绿', '紫', '红', '粉', '灰', '青', '橙', '钛', '星光', '午夜色', '远峰蓝']
+
+function money(n) {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+}
+
+/* 把颜色、渠道后缀剥掉，得到“同款”标识 */
+function modelKey(name) {
+  let s = String(name || '')
+  s = s.replace(/\((原封|激活|国补)\)/g, '')
+  s = s.replace(/[（(][^（）()]{1,8}[)）]$/, '')
+  COLORS.forEach(function (c) {
+    s = s.split(c + '色').join('').split(c).join('')
+  })
+  return s.replace(/[\s\-_·]+$/g, '')
+}
+
 function countBy(list, key) {
   const map = {}
   list.forEach(function (it) {
@@ -7,47 +37,89 @@ function countBy(list, key) {
     if (!v) return
     map[v] = (map[v] || 0) + 1
   })
+  return Object.keys(map).map(function (k) { return { name: k, count: map[k] } })
+}
+
+function brandCounts(list) {
+  const map = {}
+  list.forEach(function (it) {
+    const b = it.brand || '其他'
+    map[b] = (map[b] || 0) + 1
+  })
   const arr = Object.keys(map).map(function (k) { return { name: k, count: map[k] } })
-  arr.sort(function (a, b) { return b.count - a.count })
+  arr.sort(function (a, b) {
+    const ia = BRAND_ORDER.indexOf(a.name)
+    const ib = BRAND_ORDER.indexOf(b.name)
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)
+  })
   return arr
 }
 
 Page({
   data: {
     updatedAt: '',
+    dateStr: '',
     total: 0,
     brandList: [],
     catList: [],
     tagList: [],
+    priceRanges: PRICE_RANGES,
     brand: '全部',
     cat: '全部',
     tag: '全部',
+    priceKey: '',
     kw: '',
-    list: [],
-    pageSize: 40,
+    rows: [],
+    pageSize: 60,
     hasMore: false,
-    phone: '',
-    wechat: ''
+    phone: ''
   },
 
   onLoad() {
     const app = getApp()
-    const all = RAW.items || []
+    const all = (RAW.items || []).map(function (it, i) {
+      it._i = i
+      it._mk = modelKey(it.name)
+      return it
+    })
     this.all = all
-    this.filtered = all
+    this.allRows = []
 
-    const brands = [{ name: '全部', count: all.length }].concat(countBy(all, 'brand'))
-    const cats = [{ name: '全部', count: all.length }].concat(countBy(all, 'cat'))
-    const tags = [{ name: '全部', count: all.length }].concat(countBy(all, 'tag'))
+    /* 同款最低价（跟网站口径一致：同款里最便宜的那条，标出省多少） */
+    const min = {}
+    const min2 = {}
+    all.forEach(function (it) {
+      const p = Number(it.price)
+      if (!isFinite(p)) return
+      if (min[it._mk] === undefined || p < min[it._mk]) min[it._mk] = p
+    })
+    all.forEach(function (it) {
+      const p = Number(it.price)
+      if (!isFinite(p)) return
+      if (p <= min[it._mk]) return
+      if (min2[it._mk] === undefined || p < min2[it._mk]) min2[it._mk] = p
+    })
+    all.forEach(function (it) {
+      const p = Number(it.price)
+      const m2 = min2[it._mk]
+      it._save = (m2 !== undefined && p === min[it._mk] && m2 - p >= 50) ? Math.round(m2 - p) : 0
+    })
+    this.priceIndex = { min: min, min2: min2 }
+
+    const dateStr = (RAW.updatedAt || '').slice(0, 10)
 
     this.setData({
       updatedAt: RAW.updatedAt || '',
+      dateStr: dateStr,
       total: all.length,
-      brandList: brands,
-      catList: cats,
-      tagList: tags,
-      phone: app.globalData.phone,
-      wechat: app.globalData.wechat
+      brandList: [{ name: '全部', count: all.length }].concat(brandCounts(all)),
+      catList: [{ name: '全部', count: all.length }].concat(
+        countBy(all, 'cat').sort(function (a, b) {
+          return CAT_ORDER.indexOf(a.name) - CAT_ORDER.indexOf(b.name)
+        })
+      ),
+      tagList: [{ name: '全部', count: all.length }].concat(countBy(all, 'tag')),
+      phone: app.globalData.phone
     })
     this.apply()
   },
@@ -58,11 +130,24 @@ Page({
     const b = this.data.brand
     const c = this.data.cat
     const t = this.data.tag
+    const range = this.data.priceKey
+
+    let lo = -1
+    let hi = -1
+    if (range === '4000+') lo = 4000
+    else if (range) {
+      const parts = range.split('-')
+      lo = Number(parts[0])
+      hi = Number(parts[1])
+    }
 
     const out = this.all.filter(function (it) {
       if (b !== '全部' && it.brand !== b) return false
       if (c !== '全部' && it.cat !== c) return false
       if (t !== '全部' && (it.tag || '') !== t) return false
+      const p = Number(it.price)
+      if (lo >= 0 && p < lo) return false
+      if (hi >= 0 && p > hi) return false
       if (keys.length) {
         const text = (it.name || '').toLowerCase()
         for (let i = 0; i < keys.length; i++) {
@@ -72,15 +157,58 @@ Page({
       return true
     })
 
-    this.filtered = out
+    /* 排序：品牌序 → 价格从高到低，然后按品牌插分组头 */
+    out.sort(function (x, y) {
+      const ix = BRAND_ORDER.indexOf(x.brand)
+      const iy = BRAND_ORDER.indexOf(y.brand)
+      const rx = ix < 0 ? 99 : ix
+      const ry = iy < 0 ? 99 : iy
+      if (rx !== ry) return rx - ry
+      return Number(y.price) - Number(x.price)
+    })
+
+    const rows = []
+    let curBrand = null
+    let brandCount = 0
+    let headAt = -1
+    out.forEach(function (it) {
+      if (it.brand !== curBrand) {
+        if (headAt >= 0) rows[headAt].count = brandCount
+        curBrand = it.brand
+        brandCount = 0
+        headAt = rows.length
+        rows.push({ type: 'head', key: 'h-' + it.brand, brand: it.brand, count: 0 })
+      }
+      brandCount++
+      rows.push({
+        type: 'row',
+        key: 'r-' + it._i,
+        idx: it._i,
+        name: it.name,
+        cat: it.cat,
+        tag: it.tag || '',
+        priceText: money(it.price),
+        save: it._save,
+        saveText: it._save ? money(it._save) : ''
+      })
+    })
+    if (headAt >= 0) rows[headAt].count = brandCount
+
+    this.allRows = rows
     this.setData({
-      list: out.slice(0, this.data.pageSize),
-      hasMore: out.length > this.data.pageSize
+      rows: rows.slice(0, this.data.pageSize),
+      hasMore: rows.length > this.data.pageSize,
+      shown: Math.min(rows.length, this.data.pageSize)
     })
   },
 
   onKw(e) {
     this.setData({ kw: e.detail.value })
+    this.apply()
+  },
+
+  clearKw() {
+    this.setData({ kw: '' })
     this.apply()
   },
 
@@ -99,19 +227,23 @@ Page({
     this.apply()
   },
 
+  pickPrice(e) {
+    this.setData({ priceKey: e.currentTarget.dataset.k })
+    this.apply()
+  },
+
   reset() {
-    this.setData({ brand: '全部', cat: '全部', tag: '全部', kw: '' })
+    this.setData({ brand: '全部', cat: '全部', tag: '全部', priceKey: '', kw: '' })
     this.apply()
   },
 
   loadMore() {
     if (!this.data.hasMore) return
-    const next = this.data.list.concat(
-      this.filtered.slice(this.data.list.length, this.data.list.length + this.data.pageSize)
-    )
+    const nextLen = Math.min(this.allRows.length, this.data.rows.length + this.data.pageSize)
     this.setData({
-      list: next,
-      hasMore: this.filtered.length > next.length
+      rows: this.allRows.slice(0, nextLen),
+      hasMore: this.allRows.length > nextLen,
+      shown: nextLen
     })
   },
 
@@ -119,44 +251,28 @@ Page({
     this.loadMore()
   },
 
-  tapItem(e) {
-    const it = e.currentTarget.dataset.item
-    const phone = this.data.phone
-    const label = it.tag ? '｜' + it.tag : ''
-    wx.showModal({
-      title: '¥' + it.price + label,
-      content: it.name + '\n\n价格为当日渠道参考价，随行情变动，以门店当日确认为准。',
-      confirmText: '打电话',
-      cancelText: '知道了',
-      success: function (res) {
-        if (res.confirm) {
-          wx.makePhoneCall({ phoneNumber: phone })
-        }
-      }
-    })
+  openDetail(e) {
+    const i = e.currentTarget.dataset.i
+    wx.navigateTo({ url: '../detail/detail?i=' + i })
   },
 
-  copyItem(e) {
-    const it = e.currentTarget.dataset.item
-    const text = it.name + '  报价 ¥' + it.price + (it.tag ? '（' + it.tag + '）' : '')
-    wx.setClipboardData({
-      data: text,
-      success: function () {
-        wx.showToast({ title: '已复制型号与价格', icon: 'none' })
+  buy(e) {
+    const i = e.currentTarget.dataset.i
+    const it = this.all.filter(function (x) { return x._i === i })[0]
+    if (!it) return
+    const phone = this.data.phone
+    wx.showModal({
+      title: '¥' + money(it.price) + (it.tag ? '｜' + it.tag : ''),
+      content: it.name + '\n\n这是当日渠道参考价，随行情变动。确认现货和最终成交价请打电话。',
+      confirmText: '打电话',
+      cancelText: '再看看',
+      success: function (res) {
+        if (res.confirm) wx.makePhoneCall({ phoneNumber: phone })
       }
     })
   },
 
   callPhone() {
     wx.makePhoneCall({ phoneNumber: this.data.phone })
-  },
-
-  copyWechat() {
-    wx.setClipboardData({
-      data: this.data.wechat,
-      success: function () {
-        wx.showToast({ title: '微信号已复制', icon: 'none' })
-      }
-    })
   }
 })
