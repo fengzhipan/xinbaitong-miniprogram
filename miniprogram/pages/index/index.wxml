@@ -42,7 +42,7 @@
     <view wx:if="{{item.type === 'head'}}" class="tr-group">
       <text>{{item.brand}}</text><text class="gn">{{item.count}} 个型号</text>
     </view>
-    <view wx:else class="tr" data-i="{{item.idx}}" bindtap="openDetail">
+    <view wx:else class="tr" data-n="{{item.name}}" data-p="{{item.rawPrice}}" data-tag="{{item.tag}}" bindtap="openDetail">
       <view class="td-name">
         <view class="nm">{{item.name}}</view>
         <view class="meta">
