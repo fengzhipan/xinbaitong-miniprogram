@@ -1,0 +1,28 @@
+.brandbox {
+  background: linear-gradient(135deg, #0B3B6F, #1668C8);
+  padding: 50rpx 30rpx 44rpx;
+  text-align: center; color: #fff;
+}
+.logo { width: 140rpx; height: 140rpx; border-radius: 28rpx; background: #fff; }
+.bname { font-size: 40rpx; font-weight: 700; letter-spacing: 4rpx; margin-top: 18rpx; }
+.bsub { font-size: 24rpx; opacity: .85; margin-top: 10rpx; }
+
+.block {
+  background: #fff; margin: 20rpx 24rpx 0; border-radius: 16rpx;
+  padding: 6rpx 26rpx; box-shadow: 0 2rpx 10rpx rgba(16, 42, 67, .05);
+}
+.row {
+  display: flex; padding: 26rpx 0; font-size: 28rpx;
+  border-bottom: 1rpx solid #f0f3f6;
+}
+.row:last-child { border-bottom: 0; }
+.k { width: 170rpx; color: #8a97a3; flex: 0 0 auto; }
+.v { flex: 1; line-height: 1.5; }
+.link { color: #0B3B6F; font-weight: 600; }
+
+.block.text { padding: 26rpx; }
+.h { font-size: 30rpx; font-weight: 700; margin-bottom: 14rpx; }
+.p { font-size: 27rpx; line-height: 1.85; color: #46586a; margin-bottom: 12rpx; }
+
+.contact { padding: 30rpx 24rpx 10rpx; display: flex; flex-direction: column; gap: 16rpx; }
+.foot { text-align: center; font-size: 22rpx; color: #9aa7b3; padding: 26rpx 30rpx 50rpx; }
