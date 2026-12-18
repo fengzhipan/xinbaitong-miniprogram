@@ -1,48 +1,72 @@
-<view class="hero">
-  <view class="hero-in">
-    <view class="hero-title">今日渠道报价</view>
-    <view class="hero-meta">更新 {{updatedAt}} · 共 {{total}} 个型号</view>
+<view class="topbar">
+  <view class="search-box">
+    <text class="sicon">🔍</text>
+    <input class="sinput" placeholder="搜型号，如 17Pro 256 黑 / Mate80" placeholder-class="ph"
+           value="{{kw}}" bindinput="onKw" confirm-type="search" />
+    <text wx:if="{{kw}}" class="sclear" bindtap="clearKw">✕</text>
   </view>
+
+  <scroll-view class="tabs" scroll-x enhanced show-scrollbar="{{false}}">
+    <view wx:for="{{brandList}}" wx:key="name"
+          class="tab {{brand === item.name ? 'on' : ''}}"
+          data-v="{{item.name}}" bindtap="pickBrand">
+      {{item.name}}<text class="cnt">{{item.count}}</text>
+    </view>
+  </scroll-view>
+
+  <scroll-view class="pills" scroll-x enhanced show-scrollbar="{{false}}">
+    <view wx:for="{{catList}}" wx:key="name"
+          class="pill {{cat === item.name ? 'on' : ''}}"
+          data-v="{{item.name}}" bindtap="pickCat">{{item.name}}</view>
+  </scroll-view>
+
+  <scroll-view class="pills" scroll-x enhanced show-scrollbar="{{false}}">
+    <view wx:for="{{tagList}}" wx:key="name"
+          class="pill {{tag === item.name ? 'on' : ''}}"
+          data-v="{{item.name}}" bindtap="pickTag">{{item.name}}</view>
+    <view class="split"></view>
+    <view wx:for="{{priceRanges}}" wx:key="key"
+          class="pill {{priceKey === item.key ? 'on' : ''}}"
+          data-k="{{item.key}}" bindtap="pickPrice">{{item.label}}</view>
+  </scroll-view>
 </view>
 
-<view class="search">
-  <input class="search-in" placeholder="输入型号，如 华为 Mate80 / 苹果17" value="{{kw}}" bindinput="onKw" confirm-type="search" />
-</view>
-
-<scroll-view class="chips" scroll-x enable-flex>
-  <view class="chip {{brand === item.name ? 'on' : ''}}" wx:for="{{brandList}}" wx:key="name" data-v="{{item.name}}" bindtap="pickBrand">{{item.name}}</view>
-</scroll-view>
-
-<scroll-view class="chips" scroll-x enable-flex>
-  <view class="chip {{cat === item.name ? 'on' : ''}}" wx:for="{{catList}}" wx:key="name" data-v="{{item.name}}" bindtap="pickCat">{{item.name}}</view>
-</scroll-view>
-
-<scroll-view class="chips" scroll-x enable-flex>
-  <view class="chip {{tag === item.name ? 'on' : ''}}" wx:for="{{tagList}}" wx:key="name" data-v="{{item.name}}" bindtap="pickTag">{{item.name}}</view>
-</scroll-view>
-
-<view class="result-line">
-  <text class="muted">共 {{list.length}} 条在展示</text>
+<view class="sheet-title">{{dateStr}} 报价单</view>
+<view class="sheet-sub">
+  <text>更新 {{updatedAt}} · 共 {{total}} 个型号</text>
   <text class="reset" bindtap="reset">重置筛选</text>
 </view>
 
-<view class="card" wx:for="{{list}}" wx:key="__k" data-item="{{item}}" bindtap="tapItem" bindlongpress="copyItem">
-  <view class="card-top">
-    <text class="badge brand">{{item.brand}}</text>
-    <text class="badge cat">{{item.cat}}</text>
-    <text wx:if="{{item.tag}}" class="badge tag">{{item.tag}}</text>
-  </view>
-  <view class="name">{{item.name}}</view>
-  <view class="price">¥{{item.price}}</view>
+<view class="table">
+  <block wx:for="{{rows}}" wx:key="key">
+    <view wx:if="{{item.type === 'head'}}" class="tr-group">
+      <text>{{item.brand}}</text><text class="gn">{{item.count}} 个型号</text>
+    </view>
+    <view wx:else class="tr" data-i="{{item.idx}}" bindtap="openDetail">
+      <view class="td-name">
+        <view class="nm">{{item.name}}</view>
+        <view class="meta">
+          <text>{{item.cat}}</text>
+          <text wx:if="{{item.tag}}" class="tag">{{item.tag}}</text>
+        </view>
+      </view>
+      <view class="td-price">
+        <text class="p">¥{{item.priceText}}</text>
+        <text wx:if="{{item.save}}" class="save">同款省 ¥{{item.saveText}}</text>
+      </view>
+      <view class="td-buy" catchtap="buy" data-i="{{item.idx}}">购</view>
+    </view>
+  </block>
 </view>
 
-<view wx:if="{{!list.length}}" class="empty">没有匹配的型号，换个关键词试试，或直接打给我们。</view>
+<view wx:if="{{!rows.length}}" class="empty">
+  没有匹配的型号，换个关键词，或直接打电话问我们。
+</view>
 
-<view wx:if="{{hasMore}}" class="more" bindtap="loadMore">加载更多</view>
+<view class="more" bindtap="loadMore" wx:if="{{hasMore}}">上拉或点这里加载更多</view>
+<view class="more end" wx:else>已经到底了 · 共 {{total}} 个型号</view>
 
-<view class="note">价格为当日渠道参考价，随行情变动，以门店当日确认为准。长按卡片可复制型号与价格。</view>
-
-<view class="contact">
-  <view class="btn-main" bindtap="callPhone">电话咨询 {{phone}}</view>
-  <view class="btn-ghost" bindtap="copyWechat">复制微信（微信同号）</view>
+<view class="foot">
+  <view class="foot-call" bindtap="callPhone">电话询价 {{phone}}</view>
+  <view class="foot-tip">价格为当日渠道参考价，随行情变动，最终成交价以门店当日确认为准。</view>
 </view>
