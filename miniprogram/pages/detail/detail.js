@@ -34,23 +34,36 @@ Page({
 
   onLoad(query) {
     const app = getApp()
-    const idx = Number(query.i)
-    const it = (RAW.items || [])[idx]
+    /* 数据源跟首页保持一致：启动拉回来的最新报价优先，内置数据兜底 */
+    const payload = app.globalData.quotes || BUNDLED
+    const items = payload.items || []
+
+    /* 用「型号 + 价格」定位，避免数据刷新后按序号点错行 */
+    const name = decodeURIComponent(query.n || '')
+    const price = Number(query.p)
+    let it = null
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].name === name && Number(items[i].price) === price) { it = items[i]; break }
+    }
+    if (!it) {
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].name === name) { it = items[i]; break }
+      }
+    }
     if (!it) {
       this.setData({ ok: false })
       return
     }
     const mk = modelKey(it.name)
-    const same = (RAW.items || [])
-      .map(function (x, i) { return { x: x, i: i } })
-      .filter(function (o) { return modelKey(o.x.name) === mk })
-      .sort(function (a, b) { return Number(a.x.price) - Number(b.x.price) })
+    const same = items
+      .filter(function (x) { return modelKey(x.name) === mk })
+      .sort(function (a, b) { return Number(a.price) - Number(b.price) })
 
-    const others = same.map(function (o, i) {
+    const others = same.map(function (x, i) {
       return {
-        name: o.x.name,
-        tag: o.x.tag || '—',
-        priceText: money(o.x.price),
+        name: x.name,
+        tag: x.tag || '—',
+        priceText: money(x.price),
         best: i === 0
       }
     })
@@ -65,7 +78,7 @@ Page({
       brand: it.brand,
       cat: it.cat,
       tag: it.tag || '未标注渠道',
-      dateStr: (RAW.updatedAt || '').slice(0, 10),
+      dateStr: (payload.updatedAt || '').slice(0, 10),
       others: others,
       phone: app.globalData.phone,
       wechat: app.globalData.wechat,
