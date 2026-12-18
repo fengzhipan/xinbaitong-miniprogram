@@ -1,0 +1,48 @@
+<view class="hero">
+  <view class="hero-in">
+    <view class="hero-title">今日渠道报价</view>
+    <view class="hero-meta">更新 {{updatedAt}} · 共 {{total}} 个型号</view>
+  </view>
+</view>
+
+<view class="search">
+  <input class="search-in" placeholder="输入型号，如 华为 Mate80 / 苹果17" value="{{kw}}" bindinput="onKw" confirm-type="search" />
+</view>
+
+<scroll-view class="chips" scroll-x enable-flex>
+  <view class="chip {{brand === item.name ? 'on' : ''}}" wx:for="{{brandList}}" wx:key="name" data-v="{{item.name}}" bindtap="pickBrand">{{item.name}}</view>
+</scroll-view>
+
+<scroll-view class="chips" scroll-x enable-flex>
+  <view class="chip {{cat === item.name ? 'on' : ''}}" wx:for="{{catList}}" wx:key="name" data-v="{{item.name}}" bindtap="pickCat">{{item.name}}</view>
+</scroll-view>
+
+<scroll-view class="chips" scroll-x enable-flex>
+  <view class="chip {{tag === item.name ? 'on' : ''}}" wx:for="{{tagList}}" wx:key="name" data-v="{{item.name}}" bindtap="pickTag">{{item.name}}</view>
+</scroll-view>
+
+<view class="result-line">
+  <text class="muted">共 {{list.length}} 条在展示</text>
+  <text class="reset" bindtap="reset">重置筛选</text>
+</view>
+
+<view class="card" wx:for="{{list}}" wx:key="__k" data-item="{{item}}" bindtap="tapItem" bindlongpress="copyItem">
+  <view class="card-top">
+    <text class="badge brand">{{item.brand}}</text>
+    <text class="badge cat">{{item.cat}}</text>
+    <text wx:if="{{item.tag}}" class="badge tag">{{item.tag}}</text>
+  </view>
+  <view class="name">{{item.name}}</view>
+  <view class="price">¥{{item.price}}</view>
+</view>
+
+<view wx:if="{{!list.length}}" class="empty">没有匹配的型号，换个关键词试试，或直接打给我们。</view>
+
+<view wx:if="{{hasMore}}" class="more" bindtap="loadMore">加载更多</view>
+
+<view class="note">价格为当日渠道参考价，随行情变动，以门店当日确认为准。长按卡片可复制型号与价格。</view>
+
+<view class="contact">
+  <view class="btn-main" bindtap="callPhone">电话咨询 {{phone}}</view>
+  <view class="btn-ghost" bindtap="copyWechat">复制微信（微信同号）</view>
+</view>
